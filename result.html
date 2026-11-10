@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Results - Quiz App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Light/dark theme button -->
+    <div class="theme-toggle">
+        <button id="themeToggle" class="theme-btn">🌙</button>
+    </div>
+
+    <div class="container">
+        <div class="result-container">
+            <div class="result-header">
+                <h1>Quiz Completed! 🎉</h1>
+                <p class="category-name" id="categoryName">Category</p>
+            </div>
+
+            <div class="result-card">
+                <!-- Circle that fills up according to the percentage -->
+                <div class="result-score">
+                    <div class="score-circle">
+                        <svg viewBox="0 0 200 200">
+                            <circle cx="100" cy="100" r="90" class="circle-bg"></circle>
+                            <circle cx="100" cy="100" r="90" class="circle-progress" id="scoreCircle"></circle>
+                        </svg>
+                        <div class="score-text">
+                            <span class="score-value" id="scoreValue">0</span>
+                            <span class="score-label">Score</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-details">
+                    <div class="result-item">
+                        <span class="result-label">Total Questions:</span>
+                        <span class="result-value" id="totalQuestions">10</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Correct Answers:</span>
+                        <span class="result-value result-correct" id="correctAnswers">0</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Wrong Answers:</span>
+                        <span class="result-value result-wrong" id="wrongAnswers">0</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Percentage:</span>
+                        <span class="result-value" id="percentage">0%</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Time Taken:</span>
+                        <span class="result-value" id="timeTaken">0s</span>
+                    </div>
+                </div>
+
+                <!-- Message based on the score -->
+                <div class="performance-message" id="performanceMessage"></div>
+            </div>
+
+            <div class="result-actions">
+                <button class="btn btn-primary" id="playAgainBtn">Play Again</button>
+                <button class="btn btn-secondary" id="logoutBtn">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK (Auth + Firestore) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <!-- Our scripts -->
+    <script src="firebase.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        // Only logged-in users can see this page
+        auth.onAuthStateChanged((user) => {
+            if (!user) {
+                window.location.href = 'login.html';
+            }
+        });
+
+        // Get the result that quiz.js saved (already stored in Firestore by quiz.js)
+        const results = JSON.parse(sessionStorage.getItem('quizResults'));
+
+        if (!results) {
+            // No result found (for example the page was opened directly)
+            window.location.href = 'index.html';
+        } else {
+            displayResults(results);
+        }
+
+        // Put the result values on the page
+        function displayResults(results) {
+            document.getElementById('categoryName').textContent = results.category;
+            document.getElementById('totalQuestions').textContent = results.totalQuestions;
+            document.getElementById('correctAnswers').textContent = results.correctAnswers;
+            document.getElementById('wrongAnswers').textContent = results.wrongAnswers;
+            document.getElementById('scoreValue').textContent = results.score;
+            document.getElementById('percentage').textContent = results.percentage + '%';
+            document.getElementById('timeTaken').textContent = results.timeTaken + 's';
+
+            // Fill the circle: the bigger the percentage, the smaller the offset
+            const circle = document.getElementById('scoreCircle');
+            const percentage = results.percentage;
+            const circumference = 2 * Math.PI * 90;
+            circle.style.strokeDashoffset = circumference - (percentage / 100) * circumference;
+
+            // Choose a message and color based on the percentage
+            const message = document.getElementById('performanceMessage');
+            if (percentage >= 80) {
+                message.textContent = '🌟 Excellent! You did amazing!';
+                message.className = 'performance-message excellent';
+            } else if (percentage >= 60) {
+                message.textContent = '👍 Good job! Keep it up!';
+                message.className = 'performance-message good';
+            } else if (percentage >= 40) {
+                message.textContent = '📚 Not bad! Practice more!';
+                message.className = 'performance-message average';
+            } else {
+                message.textContent = '💪 Keep learning! You can do better!';
+                message.className = 'performance-message poor';
+            }
+        }
+
+        // Play Again: clear the old result and go to the categories
+        document.getElementById('playAgainBtn').addEventListener('click', () => {
+            sessionStorage.removeItem('quizResults');
+            window.location.href = 'index.html';
+        });
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            auth.signOut().then(() => {
+                sessionStorage.removeItem('quizResults');
+                window.location.href = 'login.html';
+            });
+        });
+    </script>
+</body>
+</html>

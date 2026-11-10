@@ -3,12 +3,21 @@
 A web-based quiz app built for the Web Engineering course (Semester V, Sukkur IBA University).
 Built with HTML, CSS, vanilla JavaScript and Firebase.
 
-## Done so far (Part 1)
+## Done so far
 
+**Part 1**
 - Register, login, logout and password reset (Firebase Authentication)
 - User details saved in Firestore (`users` collection)
 - Light / dark theme toggle
 - Home page that only logged-in users can open
+
+**Part 2**
+- 10 quiz categories on the home page
+- Quiz page with 10 questions from the Open Trivia Database API
+- Backup questions (`questions.js`) used when the API is not available
+- 15 second timer for each question, progress bar and instant right / wrong feedback
+- Result page with score, percentage, time taken and a message
+- Every result is saved in Firestore (`users > (user id) > results`)
 
 ## Setup
 
@@ -21,8 +30,11 @@ Built with HTML, CSS, vanilla JavaScript and Firebase.
 
 | File | Purpose |
 |---|---|
-| `index.html` | Home page (after login) |
+| `index.html` | Home page with the category cards (after login) |
 | `login.html`, `register.html`, `forgot-password.html` | Account pages |
+| `quiz.html`, `quiz.js` | Quiz page: loads questions, timer, scoring, saves the result |
+| `questions.js` | Backup questions for all 10 categories |
+| `result.html` | Result page |
 | `auth.js` | Theme toggle, form validation, login / register / reset logic |
 | `firebase.js` | Firebase config and setup |
 | `style.css` | Styles for all pages, including dark theme |

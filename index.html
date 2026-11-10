@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home - Quiz App</title>
+    <title>Quiz Categories - Quiz App</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -21,16 +21,88 @@
             </div>
         </div>
 
-        <!-- Quiz categories will be added here in the next part -->
-        <div class="auth-card">
-            <h1>Quiz App</h1>
-            <p class="subtitle">You are logged in. Quiz categories are coming soon.</p>
+        <!-- The 10 quiz categories. data-category must match the keys in quiz.js -->
+        <div class="categories-container">
+            <h2>Choose a Quiz Category</h2>
+
+            <div class="categories-grid">
+                <div class="category-card" data-category="general">
+                    <div class="category-icon">🌍</div>
+                    <h3>General Knowledge</h3>
+                    <p>Test your knowledge on various topics</p>
+                    <button class="btn btn-primary">Start Quiz</button>
+                </div>
+
+                <div class="category-card" data-category="science">
+                    <div class="category-icon">🔬</div>
+                    <h3>Science</h3>
+                    <p>Explore the world of science</p>
+                    <button class="btn btn-primary">Start Quiz</button>
+                </div>
+
+                <div class="category-card" data-category="technology">
+                    <div class="category-icon">💻</div>
+                    <h3>Technology</h3>
+                    <p>Test your tech knowledge</p>
+                    <button class="btn btn-primary">Start Quiz</button>
+                </div>
+
+                <div class="category-card" data-category="sports">
+                    <div class="category-icon">⚽</div>
+                    <h3>Sports</h3>
+                    <p>Challenge yourself with sports trivia</p>
+                    <button class="btn btn-primary">Start Quiz</button>
+                </div>
+
+                <div class="category-card" data-category="history">
+                    <div class="category-icon">📜</div>
+                    <h3>History</h3>
+                    <p>Journey through time and events</p>
+                    <button class="btn btn-primary">Start Quiz</button>
+                </div>
+
+                <div class="category-card" data-category="geography">
+                    <div class="category-icon">🗺️</div>
+                    <h3>Geography</h3>
+                    <p>Explore the world around you</p>
+                    <button class="btn btn-primary">Start Quiz</button>
+                </div>
+
+                <div class="category-card" data-category="movies">
+                    <div class="category-icon">🎬</div>
+                    <h3>Movies</h3>
+                    <p>Test your film knowledge</p>
+                    <button class="btn btn-primary">Start Quiz</button>
+                </div>
+
+                <div class="category-card" data-category="music">
+                    <div class="category-icon">🎵</div>
+                    <h3>Music</h3>
+                    <p>Rock out with music trivia</p>
+                    <button class="btn btn-primary">Start Quiz</button>
+                </div>
+
+                <div class="category-card" data-category="books">
+                    <div class="category-icon">📚</div>
+                    <h3>Books</h3>
+                    <p>Dive into literary knowledge</p>
+                    <button class="btn btn-primary">Start Quiz</button>
+                </div>
+
+                <div class="category-card" data-category="animals">
+                    <div class="category-icon">🦁</div>
+                    <h3>Animals</h3>
+                    <p>Discover the animal kingdom</p>
+                    <button class="btn btn-primary">Start Quiz</button>
+                </div>
+            </div>
         </div>
     </div>
 
     <footer class="footer">
         <div class="footer-bottom">
             <p>&copy; 2026 Quiz App. All rights reserved. | Semester V Project</p>
+            <p>Powered by <a href="https://opentdb.com/" target="_blank" rel="noopener">Open Trivia Database</a> & <a href="https://firebase.google.com/" target="_blank" rel="noopener">Firebase</a></p>
         </div>
     </footer>
 
@@ -64,6 +136,14 @@
                     console.error('Error loading user data:', error);
                     document.getElementById('userName').textContent = user.email.split('@')[0];
                 });
+        });
+
+        // When a "Start Quiz" button is clicked, open the quiz page for that category
+        document.querySelectorAll('.category-card button').forEach((button) => {
+            button.addEventListener('click', (e) => {
+                const category = e.target.closest('.category-card').dataset.category;
+                window.location.href = `quiz.html?category=${category}`;
+            });
         });
 
         // Logout button

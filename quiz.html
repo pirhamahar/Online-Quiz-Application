@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz - Quiz App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Light/dark theme button -->
+    <div class="theme-toggle">
+        <button id="themeToggle" class="theme-btn">🌙</button>
+    </div>
+
+    <div class="container">
+        <div class="quiz-container">
+            <!-- Category name, question number and timer -->
+            <div class="quiz-header">
+                <div class="quiz-info">
+                    <span class="category-name" id="categoryName">Category</span>
+                    <span class="question-counter">Question <span id="currentQuestion">1</span> of <span id="totalQuestions">10</span></span>
+                </div>
+                <div class="timer-container">
+                    <span class="timer-label">Time:</span>
+                    <span class="timer" id="timer">15</span>
+                </div>
+            </div>
+
+            <!-- Progress bar (width is changed by quiz.js) -->
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+
+            <div class="quiz-content">
+                <h2 class="question" id="question">Question will appear here</h2>
+
+                <!-- The 4 options are added here by quiz.js -->
+                <div class="options" id="options"></div>
+
+                <button class="btn btn-primary btn-next" id="nextBtn" disabled>Next Question</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK (Auth + Firestore) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <!-- Our scripts (questions.js must come before quiz.js) -->
+    <script src="firebase.js"></script>
+    <script src="auth.js"></script>
+    <script src="questions.js"></script>
+    <script src="quiz.js"></script>
+</body>
+</html>
