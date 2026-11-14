@@ -17,7 +17,9 @@ firebase.initializeApp(firebaseConfig);
 // Shortcuts we use in the other files
 const auth = firebase.auth();       // login, register, logout
 const db = firebase.firestore();    // database (users collection)
+const storage = firebase.storage();  // file storage (profile pictures)
 
 // Make them available to all scripts
 window.auth = auth;
 window.db = db;
+window.storage = storage;

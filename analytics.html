@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - Quiz App</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="analytics.css">
+</head>
+<body>
+    <!-- Light/dark theme button -->
+    <div class="theme-toggle">
+        <button id="themeToggle" class="theme-btn" aria-label="Switch light or dark theme" title="Switch theme"></button>
+    </div>
+
+    <div class="container">
+        <!-- Top bar: brand, name, avatar and back button -->
+        <div class="header">
+            <a href="index.html" class="brand">📊 Quiz App</a>
+            <h1>Welcome, <span id="userName">User</span>!</h1>
+            <div class="user-profile">
+                <a href="profile.html" class="avatar-link" title="My profile"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23cbd5e0'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E" alt="Avatar" class="user-avatar" id="userAvatar"></a>
+                <a href="profile.html" class="btn btn-secondary">👤 My Profile</a>
+                <a href="index.html" class="btn btn-secondary">← Back to Home</a>
+            </div>
+        </div>
+
+        <div class="analytics-container">
+            <div class="analytics-header">
+                <h1>📊 Your Analytics</h1>
+                <p class="analytics-subtitle">Track your quiz performance over time. Click the filters, the bars and the column headings to explore your results.</p>
+            </div>
+
+            <!-- Filters: click a chip to filter everything on the page -->
+            <div class="filters-section" id="filtersSection">
+                <div class="filter-row">
+                    <span class="filter-label">Time</span>
+                    <div class="chips" id="rangeChips">
+                        <button class="chip active" data-range="all">All time</button>
+                        <button class="chip" data-range="7">Last 7 days</button>
+                        <button class="chip" data-range="30">Last 30 days</button>
+                    </div>
+                </div>
+                <div class="filter-row">
+                    <span class="filter-label">Category</span>
+                    <!-- Category chips are added by analytics.js -->
+                    <div class="chips" id="categoryChips"></div>
+                </div>
+            </div>
+
+            <!-- Statistics cards (numbers count up when they change) -->
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <div class="stat-icon">🎯</div>
+                    <div class="stat-content">
+                        <h3 id="totalQuizzes">0</h3>
+                        <p>Total Quizzes</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-content">
+                        <h3 id="averageScore">0%</h3>
+                        <p>Average Score</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🏆</div>
+                    <div class="stat-content">
+                        <h3 id="bestScore">0%</h3>
+                        <p>Best Score</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⏱️</div>
+                    <div class="stat-content">
+                        <h3 id="totalTime">0</h3>
+                        <p>Total Time (min)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts (drawn on canvas by Chart.js) -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h2>📉 Score History</h2>
+                        <p>Hover over a point to see the score</p>
+                    </div>
+                    <div class="chart-box"><canvas id="scoreHistoryChart"></canvas></div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h2>📊 Category Performance</h2>
+                        <p>Click a bar to filter by that category</p>
+                    </div>
+                    <div class="chart-box"><canvas id="categoryChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Results table (click a heading to sort) -->
+            <div class="table-card">
+                <div class="table-header">
+                    <h2>📋 Recent Quiz Attempts</h2>
+                    <p id="resultsCount">Showing 0 results</p>
+                </div>
+                <div class="table-container">
+                    <table class="results-table" id="resultsTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th class="sortable" data-sort="timestamp">Date <span class="sort-arrow"></span></th>
+                                <th class="sortable" data-sort="category">Category <span class="sort-arrow"></span></th>
+                                <th>Score</th>
+                                <th class="sortable" data-sort="percentage">Percentage <span class="sort-arrow"></span></th>
+                                <th class="sortable" data-sort="timeTaken">Time <span class="sort-arrow"></span></th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Shown when the user has not taken any quiz yet -->
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <div class="empty-icon">📊</div>
+                <h2>No Quiz History Yet</h2>
+                <p>Complete some quizzes to see your analytics!</p>
+                <a href="index.html" class="btn btn-primary">Take a Quiz</a>
+            </div>
+
+            <!-- Shown while data is loading -->
+            <div class="loading-state" id="loadingState">
+                <div class="spinner"></div>
+                <p>Loading your analytics...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js library for the charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- Firebase SDK (Auth + Firestore + Storage) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+
+    <!-- Our scripts -->
+    <script src="firebase.js"></script>
+    <script src="auth.js"></script>
+    <script src="analytics.js"></script>
+</body>
+</html>

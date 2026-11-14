@@ -9,10 +9,24 @@
 <body>
     <!-- Light/dark theme button -->
     <div class="theme-toggle">
-        <button id="themeToggle" class="theme-btn">🌙</button>
+        <button id="themeToggle" class="theme-btn" aria-label="Switch light or dark theme" title="Switch theme"></button>
     </div>
 
-    <div class="container">
+    <div class="auth-layout">
+        <!-- Left side: branding (hidden on small screens) -->
+        <div class="auth-hero">
+            <div class="hero-brand">📊 Quiz App</div>
+            <h2>Test your knowledge. Track your progress.</h2>
+            <ul class="hero-points">
+                <li>🌍 10 quiz categories</li>
+                <li>⏱️ 15 second timer for every question</li>
+                <li>📈 Charts of your scores over time</li>
+            </ul>
+            <p class="hero-footer">Web Engineering Project | Semester V</p>
+        </div>
+
+        <!-- Right side: the form -->
+        <div class="auth-form-side">
         <div class="auth-card">
             <h1>Welcome Back!</h1>
             <p class="subtitle">Login to continue your quiz journey</p>
@@ -42,18 +56,14 @@
                 Don't have an account? <a href="register.html">Register here</a>
             </p>
         </div>
-    </div>
-
-    <footer class="footer">
-        <div class="footer-bottom">
-            <p>&copy; 2026 Quiz App. All rights reserved.</p>
         </div>
-    </footer>
+    </div>
 
     <!-- Firebase SDK (Auth + Firestore) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
 
     <!-- Our scripts -->
     <script src="firebase.js"></script>

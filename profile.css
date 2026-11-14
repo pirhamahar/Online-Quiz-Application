@@ -1,0 +1,142 @@
+/* ===== Profile Page Styles (uses the colors from style.css) ===== */
+
+.profile-container {
+    width: 100%;
+    max-width: 1200px;
+    padding: 40px 40px 20px;
+    display: grid;
+    grid-template-columns: 340px 1fr;     /* picture card on the left, forms on the right */
+    gap: 25px;
+    align-items: start;
+}
+
+.profile-right {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.profile-card {
+    background: var(--bg-secondary);
+    padding: 28px;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px var(--shadow);
+}
+
+.profile-card h2 {
+    font-size: 1.3rem;
+    color: var(--text-primary);
+}
+
+.card-subtitle {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+}
+
+/* ----- Left card ----- */
+.profile-summary {
+    text-align: center;
+}
+
+.profile-avatar {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid var(--accent);
+    box-shadow: 0 6px 18px var(--shadow-lg);
+    margin-bottom: 16px;
+    transition: var(--transition);
+}
+
+.profile-avatar:hover {
+    transform: scale(1.05);
+}
+
+.profile-avatar.uploading {
+    opacity: 0.4;
+}
+
+.summary-email {
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+    word-break: break-all;
+}
+
+.summary-since {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+}
+
+.summary-since strong {
+    color: var(--text-primary);
+}
+
+.profile-btn {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.hint {
+    margin-top: 12px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+/* ----- Form ----- */
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.form-group textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 1rem;
+    font-family: inherit;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    resize: vertical;
+    transition: var(--transition);
+}
+
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+/* The email box is read-only */
+.form-group input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.char-count {
+    display: block;
+    text-align: right;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-top: 4px;
+}
+
+/* ----- Responsive ----- */
+@media (max-width: 900px) {
+    .profile-container {
+        grid-template-columns: 1fr;
+        padding: 25px 20px 10px;
+    }
+}
+
+@media (max-width: 600px) {
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}

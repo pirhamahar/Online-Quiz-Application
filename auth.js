@@ -1,15 +1,21 @@
 // auth.js - theme toggle, login, register, forgot password
 
 // ---------- Theme (light / dark) ----------
+
+// Simple line icons (SVG). They use the text color of the button.
+const moonIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+const sunIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+
 const initTheme = () => {
     const themeToggle = document.getElementById('themeToggle');
 
     // Read the saved theme, default is light
     const currentTheme = localStorage.getItem('theme') || 'light';
 
-    // Apply it to the page and set the button icon
+    // Apply it to the page. In light mode we show the moon (click to go dark),
+    // in dark mode we show the sun (click to go light).
     document.documentElement.setAttribute('data-theme', currentTheme);
-    themeToggle.textContent = currentTheme === 'dark' ? '☀️' : '🌙';
+    themeToggle.innerHTML = currentTheme === 'dark' ? sunIcon : moonIcon;
 
     // Switch theme when the button is clicked
     themeToggle.addEventListener('click', () => {
@@ -18,12 +24,91 @@ const initTheme = () => {
 
         document.documentElement.setAttribute('data-theme', newTheme);
         localStorage.setItem('theme', newTheme);   // remember the choice
-        themeToggle.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+        themeToggle.innerHTML = newTheme === 'dark' ? sunIcon : moonIcon;
     });
 };
 
 // Run when the page has loaded
 document.addEventListener('DOMContentLoaded', initTheme);
+
+// ---------- Avatar (profile picture) upload ----------
+
+// Make the picture a small 200x200 square and return it as text (a data URL).
+// A picture this small is only a few KB, so it fits easily in a Firestore document.
+function resizeImage(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+                const size = 200;
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+
+                // Cut a square from the middle of the picture, then draw it at 200x200
+                const side = Math.min(img.width, img.height);
+                const sx = (img.width - side) / 2;
+                const sy = (img.height - side) / 2;
+                canvas.getContext('2d').drawImage(img, sx, sy, side, side, 0, 0, size, size);
+
+                resolve(canvas.toDataURL('image/jpeg', 0.85));
+            };
+            img.onerror = () => reject(new Error('Could not read this image'));
+            img.src = reader.result;
+        };
+        reader.onerror = () => reject(new Error('Could not read this file'));
+        reader.readAsDataURL(file);
+    });
+}
+
+// Saves the profile picture and puts its address in the user's Firestore document.
+// First we try Firebase Storage. If that does not work, we keep a small copy in Firestore.
+async function uploadAvatar(file, uid) {
+    try {
+        // Only allow images up to 2MB
+        if (!file.type.startsWith('image/')) {
+            alert('Please choose an image file');
+            return null;
+        }
+        if (file.size > 2 * 1024 * 1024) {
+            alert('Image size must be less than 2MB');
+            return null;
+        }
+
+        let avatarValue;
+
+        try {
+            // 1) Upload to Storage: avatars/(user id)
+            const storageRef = storage.ref(`avatars/${uid}`);
+
+            // If Storage is not set up, the upload can wait for a long time without an error,
+            // so we stop waiting after 8 seconds.
+            const timeout = new Promise((resolve, reject) => {
+                setTimeout(() => reject(new Error('Storage upload timed out')), 8000);
+            });
+            await Promise.race([storageRef.put(file), timeout]);
+
+            avatarValue = await storageRef.getDownloadURL();   // link of the uploaded picture
+        } catch (storageError) {
+            // 2) Storage did not work: save a small copy of the picture in Firestore instead
+            console.warn('Storage upload failed, saving the picture in Firestore instead:', storageError);
+            avatarValue = await resizeImage(file);
+        }
+
+        // Save it in the user's document so every page can show it
+        // (set with merge also creates the document if it does not exist yet)
+        await db.collection('users').doc(uid).set({
+            avatar: avatarValue
+        }, { merge: true });
+
+        return avatarValue;
+    } catch (error) {
+        console.error('Avatar upload error:', error);
+        alert('Avatar upload failed: ' + error.message);
+        return null;
+    }
+}
 
 // Simple email check used by all forms
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

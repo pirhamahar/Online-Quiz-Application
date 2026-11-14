@@ -9,93 +9,118 @@
 <body>
     <!-- Light/dark theme button -->
     <div class="theme-toggle">
-        <button id="themeToggle" class="theme-btn">🌙</button>
+        <button id="themeToggle" class="theme-btn" aria-label="Switch light or dark theme" title="Switch theme"></button>
     </div>
 
     <div class="container">
-        <!-- Top bar: greeting and logout -->
+        <!-- Top bar: brand, greeting, avatar and buttons -->
         <div class="header">
+            <a href="index.html" class="brand">📊 Quiz App</a>
             <h1>Welcome, <span id="userName">User</span>!</h1>
             <div class="user-profile">
+                <!-- Click the picture to open the profile page -->
+                <a href="profile.html" class="avatar-link" title="My profile">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23cbd5e0'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E" alt="Avatar" class="user-avatar" id="userAvatar">
+                </a>
+                <a href="profile.html" class="btn btn-secondary">👤 My Profile</a>
+                <a href="analytics.html" class="btn btn-primary">📊 My Analytics</a>
                 <button id="logoutBtn" class="btn btn-secondary">Logout</button>
             </div>
         </div>
 
+        <!-- Banner at the top of the home page -->
+        <section class="hero">
+            <h1>Test Your Knowledge</h1>
+            <p>Pick a category, beat the timer and track your progress over time.</p>
+            <div class="hero-stats">
+                <div class="hero-stat"><strong>10</strong>Categories</div>
+                <div class="hero-stat"><strong>10</strong>Questions per quiz</div>
+                <div class="hero-stat"><strong>15s</strong>Per question</div>
+            </div>
+        </section>
+
         <!-- The 10 quiz categories. data-category must match the keys in quiz.js -->
         <div class="categories-container">
-            <h2>Choose a Quiz Category</h2>
+            <div class="categories-toolbar">
+                <h2>Choose a Quiz Category</h2>
+                <!-- Type here to filter the cards -->
+                <input type="text" id="categorySearch" class="search-input" placeholder="🔍 Search categories...">
+            </div>
 
             <div class="categories-grid">
-                <div class="category-card" data-category="general">
+                <div class="category-card" data-category="general" tabindex="0" role="button">
                     <div class="category-icon">🌍</div>
                     <h3>General Knowledge</h3>
                     <p>Test your knowledge on various topics</p>
-                    <button class="btn btn-primary">Start Quiz</button>
+                    <span class="btn btn-primary">Start Quiz →</span>
                 </div>
 
-                <div class="category-card" data-category="science">
+                <div class="category-card" data-category="science" tabindex="0" role="button">
                     <div class="category-icon">🔬</div>
                     <h3>Science</h3>
                     <p>Explore the world of science</p>
-                    <button class="btn btn-primary">Start Quiz</button>
+                    <span class="btn btn-primary">Start Quiz →</span>
                 </div>
 
-                <div class="category-card" data-category="technology">
+                <div class="category-card" data-category="technology" tabindex="0" role="button">
                     <div class="category-icon">💻</div>
                     <h3>Technology</h3>
                     <p>Test your tech knowledge</p>
-                    <button class="btn btn-primary">Start Quiz</button>
+                    <span class="btn btn-primary">Start Quiz →</span>
                 </div>
 
-                <div class="category-card" data-category="sports">
+                <div class="category-card" data-category="sports" tabindex="0" role="button">
                     <div class="category-icon">⚽</div>
                     <h3>Sports</h3>
                     <p>Challenge yourself with sports trivia</p>
-                    <button class="btn btn-primary">Start Quiz</button>
+                    <span class="btn btn-primary">Start Quiz →</span>
                 </div>
 
-                <div class="category-card" data-category="history">
+                <div class="category-card" data-category="history" tabindex="0" role="button">
                     <div class="category-icon">📜</div>
                     <h3>History</h3>
                     <p>Journey through time and events</p>
-                    <button class="btn btn-primary">Start Quiz</button>
+                    <span class="btn btn-primary">Start Quiz →</span>
                 </div>
 
-                <div class="category-card" data-category="geography">
+                <div class="category-card" data-category="geography" tabindex="0" role="button">
                     <div class="category-icon">🗺️</div>
                     <h3>Geography</h3>
                     <p>Explore the world around you</p>
-                    <button class="btn btn-primary">Start Quiz</button>
+                    <span class="btn btn-primary">Start Quiz →</span>
                 </div>
 
-                <div class="category-card" data-category="movies">
+                <div class="category-card" data-category="movies" tabindex="0" role="button">
                     <div class="category-icon">🎬</div>
                     <h3>Movies</h3>
                     <p>Test your film knowledge</p>
-                    <button class="btn btn-primary">Start Quiz</button>
+                    <span class="btn btn-primary">Start Quiz →</span>
                 </div>
 
-                <div class="category-card" data-category="music">
+                <div class="category-card" data-category="music" tabindex="0" role="button">
                     <div class="category-icon">🎵</div>
                     <h3>Music</h3>
                     <p>Rock out with music trivia</p>
-                    <button class="btn btn-primary">Start Quiz</button>
+                    <span class="btn btn-primary">Start Quiz →</span>
                 </div>
 
-                <div class="category-card" data-category="books">
+                <div class="category-card" data-category="books" tabindex="0" role="button">
                     <div class="category-icon">📚</div>
                     <h3>Books</h3>
                     <p>Dive into literary knowledge</p>
-                    <button class="btn btn-primary">Start Quiz</button>
+                    <span class="btn btn-primary">Start Quiz →</span>
                 </div>
 
-                <div class="category-card" data-category="animals">
+                <div class="category-card" data-category="animals" tabindex="0" role="button">
                     <div class="category-icon">🦁</div>
                     <h3>Animals</h3>
                     <p>Discover the animal kingdom</p>
-                    <button class="btn btn-primary">Start Quiz</button>
+                    <span class="btn btn-primary">Start Quiz →</span>
                 </div>
             </div>
+
+            <!-- Shown when the search finds nothing -->
+            <p class="no-results" id="noResults">No category matches your search.</p>
         </div>
     </div>
 
@@ -106,10 +131,11 @@
         </div>
     </footer>
 
-    <!-- Firebase SDK (Auth + Firestore) -->
+    <!-- Firebase SDK (Auth + Firestore + Storage) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
 
     <!-- Our scripts -->
     <script src="firebase.js"></script>
@@ -123,13 +149,17 @@
                 return;
             }
 
-            // Read the user's name from Firestore and show it
+            // Read the user's name and avatar from Firestore and show them
             db.collection('users').doc(user.uid).get()
                 .then((doc) => {
                     const name = doc.exists && doc.data().name
                         ? doc.data().name
                         : user.email.split('@')[0];
                     document.getElementById('userName').textContent = name;
+
+                    if (doc.exists && doc.data().avatar) {
+                        document.getElementById('userAvatar').src = doc.data().avatar;
+                    }
                 })
                 .catch((error) => {
                     // If Firestore fails, show the part of the email before @
@@ -138,12 +168,40 @@
                 });
         });
 
-        // When a "Start Quiz" button is clicked, open the quiz page for that category
-        document.querySelectorAll('.category-card button').forEach((button) => {
-            button.addEventListener('click', (e) => {
-                const category = e.target.closest('.category-card').dataset.category;
-                window.location.href = `quiz.html?category=${category}`;
+        const cards = document.querySelectorAll('.category-card');
+
+        // Open the quiz page for a category
+        function startQuiz(category) {
+            window.location.href = `quiz.html?category=${category}`;
+        }
+
+        // The whole card is clickable (and works with the Enter / Space keys too)
+        cards.forEach((card) => {
+            card.addEventListener('click', () => startQuiz(card.dataset.category));
+            card.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    startQuiz(card.dataset.category);
+                }
             });
+        });
+
+        // Search box: show only the cards that match what the user types
+        document.getElementById('categorySearch').addEventListener('input', (e) => {
+            const text = e.target.value.trim().toLowerCase();
+            let visible = 0;
+
+            cards.forEach((card) => {
+                const cardText = card.querySelector('h3').textContent + ' ' + card.querySelector('p').textContent;
+                const matches = cardText.toLowerCase().includes(text);
+
+                card.style.display = matches ? '' : 'none';
+                if (matches) {
+                    visible++;
+                }
+            });
+
+            document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
         });
 
         // Logout button
