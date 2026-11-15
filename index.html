@@ -24,6 +24,8 @@
                 </a>
                 <a href="profile.html" class="btn btn-secondary">👤 My Profile</a>
                 <a href="analytics.html" class="btn btn-primary">📊 My Analytics</a>
+                <!-- Only shown to admins (index.html script checks the user's document) -->
+                <a href="admin.html" class="btn btn-primary" id="adminBtn" style="display: none;">🔧 Admin Panel</a>
                 <button id="logoutBtn" class="btn btn-secondary">Logout</button>
             </div>
         </div>
@@ -160,23 +162,31 @@
                     if (doc.exists && doc.data().avatar) {
                         document.getElementById('userAvatar').src = doc.data().avatar;
                     }
+
+                    // Show the Admin Panel button only for admins
+                    if (doc.exists && doc.data().admin === true) {
+                        document.getElementById('adminBtn').style.display = 'inline-block';
+                    }
                 })
                 .catch((error) => {
                     // If Firestore fails, show the part of the email before @
                     console.error('Error loading user data:', error);
                     document.getElementById('userName').textContent = user.email.split('@')[0];
                 });
+
+            // Add the categories made by the admin after the 10 default ones
+            loadCustomCategories();
         });
 
-        const cards = document.querySelectorAll('.category-card');
+        const grid = document.querySelector('.categories-grid');
 
         // Open the quiz page for a category
         function startQuiz(category) {
             window.location.href = `quiz.html?category=${category}`;
         }
 
-        // The whole card is clickable (and works with the Enter / Space keys too)
-        cards.forEach((card) => {
+        // Make a card clickable (and work with the Enter / Space keys too)
+        function attachCardEvents(card) {
             card.addEventListener('click', () => startQuiz(card.dataset.category));
             card.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
@@ -184,14 +194,55 @@
                     startQuiz(card.dataset.category);
                 }
             });
-        });
+        }
+
+        document.querySelectorAll('.category-card').forEach(attachCardEvents);
+
+        // Build a card for a category from Firestore (same look as the default cards)
+        function createCategoryCard(id, category) {
+            const card = document.createElement('div');
+            card.className = 'category-card';
+            card.dataset.category = id;
+            card.tabIndex = 0;
+            card.setAttribute('role', 'button');
+
+            const icon = document.createElement('div');
+            icon.className = 'category-icon';
+            icon.textContent = category.icon;
+
+            const title = document.createElement('h3');
+            title.textContent = category.name;
+
+            const description = document.createElement('p');
+            description.textContent = category.description;
+
+            const button = document.createElement('span');
+            button.className = 'btn btn-primary';
+            button.textContent = 'Start Quiz →';
+
+            card.append(icon, title, description, button);
+            attachCardEvents(card);
+            return card;
+        }
+
+        // Read the admin's categories from Firestore and add them to the grid
+        async function loadCustomCategories() {
+            try {
+                const snapshot = await db.collection('categories').orderBy('name').get();
+                snapshot.forEach((doc) => {
+                    grid.appendChild(createCategoryCard(doc.id, doc.data()));
+                });
+            } catch (error) {
+                console.error('Error loading custom categories:', error);
+            }
+        }
 
         // Search box: show only the cards that match what the user types
         document.getElementById('categorySearch').addEventListener('input', (e) => {
             const text = e.target.value.trim().toLowerCase();
             let visible = 0;
 
-            cards.forEach((card) => {
+            document.querySelectorAll('.category-card').forEach((card) => {
                 const cardText = card.querySelector('h3').textContent + ' ' + card.querySelector('p').textContent;
                 const matches = cardText.toLowerCase().includes(text);
 

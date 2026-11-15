@@ -1,0 +1,63 @@
+rules_version = '2';
+
+// Firestore security rules for the Quiz App
+// Paste this in: Firebase Console > Firestore Database > Rules > Publish
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Is somebody logged in?
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Is the logged-in user an admin? (admin = true in their user document)
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.admin == true;
+    }
+
+    // ----- Users -----
+    match /users/{userId} {
+      // A user can read their own document. Admins can read all of them.
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+
+      // A new user can create their own document, but not as an admin.
+      allow create: if signedIn() && request.auth.uid == userId
+                    && !('admin' in request.resource.data);
+
+      // A user can change their own details but not the admin field.
+      // Admins can update any user (this is how they make other admins).
+      allow update: if signedIn() && (
+                      (request.auth.uid == userId
+                        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['admin']))
+                      || isAdmin()
+                    );
+
+      allow delete: if false;
+    }
+
+    // ----- Quiz results of a user -----
+    match /users/{userId}/results/{resultId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow create: if signedIn() && request.auth.uid == userId;
+      allow update, delete: if false;
+    }
+
+    // Admins can read the results of everybody (for the dashboard)
+    match /{path=**}/results/{resultId} {
+      allow read: if isAdmin();
+    }
+
+    // ----- Categories and questions made by the admin -----
+    match /categories/{categoryId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+
+      match /questions/{questionId} {
+        allow read: if signedIn();
+        allow write: if isAdmin();
+      }
+    }
+  }
+}

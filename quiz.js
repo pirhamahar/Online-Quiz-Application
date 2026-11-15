@@ -137,28 +137,35 @@ function showError(message) {
 
 // Start the quiz: load questions (API first, backup questions if it fails)
 async function initQuiz() {
-    // If the category is missing or unknown, go back to the home page
-    if (!currentCategory || !categoryMapping[currentCategory]) {
+    // If there is no category in the address, go back to the home page
+    if (!currentCategory) {
         window.location.href = 'index.html';
         return;
     }
 
     showLoading();
-    document.getElementById('categoryName').textContent = categoryMapping[currentCategory].name;
 
     try {
-        try {
-            // 1) Try the live API
-            questions = await fetchQuestionsFromAPI(currentCategory);
-            console.log('Questions loaded from API');
-        } catch (apiError) {
-            // 2) API failed, so use the backup questions from questions.js
-            console.warn('API fetch failed, using backup questions', apiError);
-            questions = quizData[currentCategory];
+        if (categoryMapping[currentCategory]) {
+            // One of the 10 default categories
+            document.getElementById('categoryName').textContent = categoryMapping[currentCategory].name;
+
+            try {
+                // 1) Try the live API
+                questions = await fetchQuestionsFromAPI(currentCategory);
+                console.log('Questions loaded from API');
+            } catch (apiError) {
+                // 2) API failed, so use the backup questions from questions.js
+                console.warn('API fetch failed, using backup questions', apiError);
+                questions = quizData[currentCategory];
+            }
+        } else {
+            // A category made by the admin: its questions are stored in Firestore
+            questions = await loadCategoryFromFirestore(currentCategory);
         }
 
         if (!questions || questions.length === 0) {
-            throw new Error('No questions available for this category');
+            throw new Error('EMPTY');
         }
 
         hideLoading();
@@ -169,8 +176,28 @@ async function initQuiz() {
     } catch (error) {
         console.error('Error loading quiz:', error);
         hideLoading();
-        showError('Failed to load questions. Please try again or choose another category.');
+
+        if (error.message === 'EMPTY') {
+            showError('This category has no questions yet. Please choose another category.');
+        } else {
+            showError('Failed to load questions. Please try again or choose another category.');
+        }
     }
+}
+
+// Load a category made by the admin: its name and its questions (in the order they were added)
+async function loadCategoryFromFirestore(categoryId) {
+    const categoryDoc = await db.collection('categories').doc(categoryId).get();
+
+    if (!categoryDoc.exists) {
+        throw new Error('Category not found');
+    }
+    document.getElementById('categoryName').textContent = categoryDoc.data().name;
+
+    const snapshot = await db.collection('categories').doc(categoryId)
+        .collection('questions').orderBy('order', 'asc').get();
+
+    return snapshot.docs.map(doc => doc.data());
 }
 
 // Show the current question and its options

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Quiz App</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <!-- Light/dark theme button -->
+    <div class="theme-toggle">
+        <button id="themeToggle" class="theme-btn" aria-label="Switch light or dark theme" title="Switch theme"></button>
+    </div>
+
+    <div class="container">
+        <!-- Top bar -->
+        <div class="header">
+            <a href="index.html" class="brand">📊 Quiz App</a>
+            <h1>🔧 Admin Panel</h1>
+            <div class="user-profile">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23cbd5e0'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E" alt="Admin" class="user-avatar" id="adminAvatar">
+                <span class="admin-name" id="adminName"></span>
+                <a href="index.html" class="btn btn-secondary">🏠 Home</a>
+                <button id="logoutBtn" class="btn btn-secondary">Logout</button>
+            </div>
+        </div>
+
+        <!-- Hidden until we know the user is an admin (admin.js shows it) -->
+        <div class="admin-container" id="adminContent" style="display: none;">
+
+            <!-- Tabs -->
+            <div class="admin-tabs">
+                <button class="admin-tab active" data-section="dashboard">📈 Dashboard</button>
+                <button class="admin-tab" data-section="categories">📁 Categories</button>
+                <button class="admin-tab" data-section="questions">❓ Questions</button>
+                <button class="admin-tab" data-section="users">👥 Users</button>
+            </div>
+
+            <!-- ===== Dashboard ===== -->
+            <section id="dashboard-section" class="admin-section active">
+                <div class="section-header">
+                    <div>
+                        <h2>Dashboard</h2>
+                        <p class="admin-muted">Overall usage of the quiz app</p>
+                    </div>
+                </div>
+
+                <div class="admin-stats">
+                    <div class="admin-stat">
+                        <div class="admin-stat-icon">👥</div>
+                        <div><h3 id="totalUsers">0</h3><p>Total Users</p></div>
+                    </div>
+                    <div class="admin-stat">
+                        <div class="admin-stat-icon">🎯</div>
+                        <div><h3 id="totalQuizzes">0</h3><p>Quizzes Taken</p></div>
+                    </div>
+                    <div class="admin-stat">
+                        <div class="admin-stat-icon">📈</div>
+                        <div><h3 id="averageScore">0%</h3><p>Average Score</p></div>
+                    </div>
+                    <div class="admin-stat">
+                        <div class="admin-stat-icon">📁</div>
+                        <div><h3 id="totalCategories">0</h3><p>Custom Categories</p></div>
+                    </div>
+                    <div class="admin-stat">
+                        <div class="admin-stat-icon">❓</div>
+                        <div><h3 id="totalQuestions">0</h3><p>Custom Questions</p></div>
+                    </div>
+                </div>
+
+                <div class="admin-two-columns">
+                    <div class="admin-panel-card">
+                        <h3>Quizzes Taken by Category</h3>
+                        <div id="quizzesByCategory"></div>
+                    </div>
+                    <div class="admin-panel-card">
+                        <h3>Questions per Custom Category</h3>
+                        <div id="questionsByCategory"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== Categories ===== -->
+            <section id="categories-section" class="admin-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Manage Categories</h2>
+                        <p class="admin-muted">Categories you add here appear on the home page after the 10 default ones</p>
+                    </div>
+                    <button class="btn btn-primary" id="addCategoryBtn">➕ Add Category</button>
+                </div>
+
+                <div class="admin-grid" id="categoriesGrid"></div>
+            </section>
+
+            <!-- ===== Questions ===== -->
+            <section id="questions-section" class="admin-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Manage Questions</h2>
+                        <p class="admin-muted">Choose a category, then add its questions</p>
+                    </div>
+                    <div class="header-controls">
+                        <select id="categorySelect" class="admin-select">
+                            <option value="">Select a category</option>
+                        </select>
+                        <button class="btn btn-primary" id="addQuestionBtn" disabled>➕ Add Question</button>
+                    </div>
+                </div>
+
+                <div id="questionsList"></div>
+            </section>
+
+            <!-- ===== Users ===== -->
+            <section id="users-section" class="admin-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Users</h2>
+                        <p class="admin-muted" id="usersCount">Loading...</p>
+                    </div>
+                </div>
+
+                <div class="admin-panel-card table-card">
+                    <div class="table-scroll">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Joined</th>
+                                    <th>Role</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- ===== Add / edit category (pop-up) ===== -->
+    <div class="modal" id="categoryModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 id="categoryModalTitle">Add Category</h2>
+                <button type="button" class="modal-close" data-close="categoryModal">&times;</button>
+            </div>
+            <form id="categoryForm">
+                <div class="form-group">
+                    <label for="categoryName">Category Name</label>
+                    <input type="text" id="categoryName" placeholder="e.g. Cricket" maxlength="40" required>
+                </div>
+                <div class="form-group">
+                    <label for="categoryIcon">Icon (one emoji)</label>
+                    <input type="text" id="categoryIcon" placeholder="e.g. 🏏" maxlength="8" required>
+                </div>
+                <div class="form-group">
+                    <label for="categoryDescription">Description</label>
+                    <textarea id="categoryDescription" placeholder="A short description" rows="3" maxlength="100" required></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" data-close="categoryModal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveCategoryBtn">Save Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== Add / edit question (pop-up) ===== -->
+    <div class="modal" id="questionModal">
+        <div class="modal-box modal-large">
+            <div class="modal-header">
+                <h2 id="questionModalTitle">Add Question</h2>
+                <button type="button" class="modal-close" data-close="questionModal">&times;</button>
+            </div>
+            <form id="questionForm">
+                <div class="form-group">
+                    <label for="questionText">Question</label>
+                    <textarea id="questionText" placeholder="Type the question" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Options</label>
+                    <input type="text" id="option0" placeholder="Option A" required>
+                    <input type="text" id="option1" placeholder="Option B" required>
+                    <input type="text" id="option2" placeholder="Option C" required>
+                    <input type="text" id="option3" placeholder="Option D" required>
+                </div>
+                <div class="form-group">
+                    <label for="correctAnswer">Correct Answer</label>
+                    <select id="correctAnswer" class="admin-select" required>
+                        <option value="">Select the correct option</option>
+                        <option value="0">Option A</option>
+                        <option value="1">Option B</option>
+                        <option value="2">Option C</option>
+                        <option value="3">Option D</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" data-close="questionModal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveQuestionBtn">Save Question</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Small message that appears at the bottom -->
+    <div class="toast" id="toast">
+        <span id="toastMessage"></span>
+    </div>
+
+    <!-- Firebase SDK (Auth + Firestore + Storage) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+
+    <!-- Our scripts -->
+    <script src="firebase.js"></script>
+    <script src="auth.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>

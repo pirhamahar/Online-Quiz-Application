@@ -544,16 +544,17 @@ body {
     align-items: center;
 }
 
-.category-card:nth-child(1)  { --card-color: #2563eb; }
-.category-card:nth-child(2)  { --card-color: #16a34a; }
-.category-card:nth-child(3)  { --card-color: #7c3aed; }
-.category-card:nth-child(4)  { --card-color: #ea580c; }
-.category-card:nth-child(5)  { --card-color: #b45309; }
-.category-card:nth-child(6)  { --card-color: #0d9488; }
-.category-card:nth-child(7)  { --card-color: #dc2626; }
-.category-card:nth-child(8)  { --card-color: #db2777; }
-.category-card:nth-child(9)  { --card-color: #4f46e5; }
-.category-card:nth-child(10) { --card-color: #0e7490; }
+/* The colors repeat every 10 cards, so categories added by the admin get colors too */
+.category-card:nth-child(10n+1) { --card-color: #2563eb; }
+.category-card:nth-child(10n+2) { --card-color: #16a34a; }
+.category-card:nth-child(10n+3) { --card-color: #7c3aed; }
+.category-card:nth-child(10n+4) { --card-color: #ea580c; }
+.category-card:nth-child(10n+5) { --card-color: #b45309; }
+.category-card:nth-child(10n+6) { --card-color: #0d9488; }
+.category-card:nth-child(10n+7) { --card-color: #dc2626; }
+.category-card:nth-child(10n+8) { --card-color: #db2777; }
+.category-card:nth-child(10n+9) { --card-color: #4f46e5; }
+.category-card:nth-child(10n)   { --card-color: #0e7490; }
 
 /* Colored bar on top that slides in when you hover */
 .category-card::before {
